@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Temat** | 18 – Montownia |
-| **Autor** | `Bednarczyk Tomasz` |
+| **Autor** | Bednarczyk Tomasz |
 | **Środowisko** | Linux, język C |
 | **Repozytorium GitHub** | `https://github.com/Binar44/Assembly-Plant-Project/` |
 
