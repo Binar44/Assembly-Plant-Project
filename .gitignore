@@ -1,0 +1,16 @@
+# skompilowane programy i pliki pośrednie
+*.o
+*.out
+*.x
+/bin/
+/build/
+
+# logi i stan symulacji generowane w czasie działania
+/logs/
+*.log
+magazyn.state
+
+# edytory
+.vscode/
+*~
+*.swp
