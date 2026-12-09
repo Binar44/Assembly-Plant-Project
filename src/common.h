@@ -1,6 +1,6 @@
 /* common.h - plik wspólny dla wszystkich skryptów zawierający definicje dla projektu */
 
-#ifndef COMMON_H
+#ifndef COMMON_H //pragma_once
 #define COMMON_H
 
 #include <signal.h>
@@ -120,5 +120,41 @@ typedef struct {
     struct timespec ref_real; //chwila ostatniej zmiany mnożnika
     double ref_sym; //czas symulacji w tej chwili (w sekundach)
 } pamiec_wspolna_t;
+
+// ----- Taśma - kolejka komunikatów -----
+
+#define MSG_WYROB 1 //mtype komunikatu z wyrobem
+#define MSG_ZNACZNIK_KONCA 2 //mtype znacznika końca produkcji
+
+typedef struct {
+    long mtype; //wymagane przez msgsnd(): pierwsze pole, > 0
+    int  id; //numer wyrobu nadany przy kładzeniu na taśmę
+    int  stanowisko; //S1 lub S2
+    int  masa;
+} komunikat_tasmy_t;
+
+#define ROZMIAR_KOMUNIKATU (sizeof(komunikat_tasmy_t) - sizeof(long))
+
+// ----- Klucze i prawa dostępu IPC -----
+
+#define SCIEZKA_KLUCZA "." //katalog roboczy Dyrektora
+#define ID_KLUCZA_PAMIEC 'm'
+#define ID_KLUCZA_SEM 's'
+#define ID_KLUCZA_KOLEJKA 'q'
+#define PRAWA_IPC 0600 //minimalne prawa
+
+// ----- Sygnały poleceń -----
+
+#define SIG_POLECENIE_1 SIGUSR1 //koniec pracy magazynu
+#define SIG_POLECENIE_2 SIGUSR2 //koniec pracy montowni
+#define SIG_POLECENIE_3 SIGTERM //koniec pracy magazynu i montowni + zapis stanu do pliku binarnego
+#define SIG_POLECENIE_4 SIGRTMIN //natychmiastowy odjazd ciężarówki
+#define SIG_POLECENIE_5 (SIGRTMIN + 1) //koniec pracy wskazanego stanowiska
+#define SIG_MNOZNIK (SIGRTMIN + 2) //zmiana mnożnika czasu
+
+// ----- Pliki -----
+
+#define SCIEZKA_LOGU "logs/montownia.log"
+#define SCIEZKA_STANU "magazyn.state"
 
 #endif
