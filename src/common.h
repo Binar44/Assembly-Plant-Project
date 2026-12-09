@@ -66,4 +66,59 @@ typedef struct {
     double rejs_min, rejs_max;
 } konfiguracja_t;
 
+// ----- Semafory -----
+
+//oczekujący na magazyn (monitor): 4 dostawców i 2 stanowiska
+#define LICZBA_OCZEKUJACYCH 6
+#define OCZEKUJACY_DOSTAWCA(typ) (typ)
+#define OCZEKUJACY_STANOWISKO(st) (LICZBA_TYPOW + (st))
+
+enum {
+    SEM_MUTEX_STAN = 0, //mutex: liczniki magazynu, flagi, zegar symulacji
+    SEM_CZEKA_BAZA = 1, //1..6: semafory oczekujących (SEM_CZEKA_BAZA + nr)
+    SEM_TASMA_SZTUKI = 7, //wartość początkowa K: wolne miejsca na taśmie
+    SEM_TASMA_MASA = 8, //wartość początkowa M: wolny udźwig taśmy
+    SEM_TASMA_MUTEX = 9, //nadawanie numeru wyrobu i msgsnd() w jednej sekcji
+    SEM_RAMPA = 10, //wartość początkowa 1: jedna ciężarówka na rampie
+    SEM_LOG = 11, //mutex pliku logu i terminala
+    LICZBA_SEM = 12
+};
+
+// ----- Pamięć dzielona -----
+
+//Flagi oznaczone volatile są czytane w pętlach bez blokowania mutexa
+//bez volatile kompilator mógłby trzymać wartość w rejestrze i nigdy nie zobaczyłby zmiany zrobionej przez inny proces. Program zapisuje je pod SEM_MUTEX_STAN
+
+typedef struct {
+    konfiguracja_t kfg; //ustawiona raz przez Dyrektora, potem tylko odczyt
+
+    // --- magazyn (chronione SEM_MUTEX_STAN) ---
+    int licznik[LICZBA_TYPOW]; //ile sztuk każdego typu
+    int zajete; //zajęte jednostki = suma licznik[i] * rozmiar[i]
+    int czeka[LICZBA_OCZEKUJACYCH]; //1 = proces zapisał się jako oczekujący
+
+    // --- flagi sterujące (polecenia dyrektora) ---
+    volatile int magazyn_zamkniety; //polecenie 1 i 3: koniec dostaw
+    volatile int montownia_zamknieta; //polecenie 2 i 3: koniec montażu
+    volatile int stanowisko_wylaczone[LICZBA_STANOWISK]; //polecenie 5
+    int aktywni_pracownicy; //ilu pracowników jeszcze pracuje
+
+    // --- taśma (chronione SEM_TASMA_MUTEX) ---
+    int tasma_sztuk; //ile wyrobów leży na taśmie
+    int tasma_masa; //łączna masa wszystkich produktów na taśmie
+    int nastepny_id; //numer kolejnego wyrobu
+
+    // --- rampa ---
+    volatile pid_t rampa_pid; //PID ciężarówki na rampie, 0 = rampa pusta
+
+    // --- statystyki ---
+    long wyprodukowano[LICZBA_STANOWISK]; //ile wyprodukowona
+    long wywieziono; //ile wywieziono
+
+    // --- zegar symulacji ---
+    int mnoznik_x100; //mnożnik czasu * MNOZNIK_SKALA
+    struct timespec ref_real; //chwila ostatniej zmiany mnożnika
+    double ref_sym; //czas symulacji w tej chwili (w sekundach)
+} pamiec_wspolna_t;
+
 #endif
