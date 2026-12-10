@@ -14,9 +14,14 @@ void blad_ustaw_nazwe(const char *nazwa)
     nazwa_procesu = nazwa;
 }
 
+void blad_ustaw_sprzatanie(void (*funkcja)(void))
+{
+    funkcja_sprzatajaca = funkcja;
+}
+
 void blad_krytyczny(const char *kontekst)
 {
-    int zapamietany_errno = errno;      /* snprintf mógłby zmienić errno */
+    int zapamietany_errno = errno;
     char opis[256];
 
     snprintf(opis, sizeof opis, "[%s] %s", nazwa_procesu, kontekst);
@@ -25,8 +30,19 @@ void blad_krytyczny(const char *kontekst)
 
     if (funkcja_sprzatajaca != NULL) {
         void (*funkcja)(void) = funkcja_sprzatajaca;
-        funkcja_sprzatajaca = NULL;     /* gdyby sprzątanie też zgłosiło błąd, nie zapętlamy się */
+        funkcja_sprzatajaca = NULL; //gdy sprzątanie też zgłosi błąd, program nie zapętli się
         funkcja();
     }
     exit(EXIT_FAILURE);
+}
+
+void blad_uzytkownika(const char *format, ...)
+{
+    va_list argumenty;
+
+    fprintf(stderr, "[%s] Błąd: ", nazwa_procesu);
+    va_start(argumenty, format);
+    vfprintf(stderr, format, argumenty);
+    va_end(argumenty);
+    fputc('\n', stderr);
 }
