@@ -60,6 +60,12 @@ int kolejka_utworz(void);
 //Otwiera istniejącą kolejkę komunikatów
 int kolejka_otworz(void);
 
+//Dopisuje komunikat na koniec kolejki
+void kolejka_wyslij(int msqid, const komunikat_tasmy_t *komunikat);
+
+//Pobiera najstarszy komunikat lub czeka gdy kolejka jest pusta, zwraca 0 gdy sukces a -1 gdy przerwano sygnałem
+int kolejka_odbierz(int msqid, komunikat_tasmy_t *komunikat);
+
 //Usuwa kolejkę komunikatów
 void kolejka_usun(int msqid);
 

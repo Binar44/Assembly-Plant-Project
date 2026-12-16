@@ -163,6 +163,24 @@ int kolejka_otworz(void){
     return msqid;
 }
 
+void kolejka_wyslij(int msqid, const komunikat_tasmy_t *komunikat){
+    //IPC_NOWAIT - kolejka jest pilnowana przez semafory, więc nie powinno dojść do zapełnienia. Jeśli by do tego doszło, to oznacza problem z logiką systemu
+    if(msgsnd(msqid, komunikat, ROZMIAR_KOMUNIKATU, IPC_NOWAIT) == -1){
+        blad_krytyczny("msgsnd");
+    }
+}
+
+int kolejka_odbierz(int msqid, komunikat_tasmy_t *komunikat){
+    //Pierwszym komunikatem w kolejce będzie komunikat o typie 0 bez względu na mtype
+    if(msgrcv(msqid, komunikat, ROZMIAR_KOMUNIKATU, 0, 0) == -1){
+        if(errno == EINTR){
+            return -1;
+        }
+        blad_krytyczny("msgrcv");
+    }
+    return 0;
+}
+
 void kolejka_usun(int msqid){
     if(msgctl(msqid, IPC_RMID, NULL) == -1){
         blad_krytyczny("msgctl (IPC_RMID)");
