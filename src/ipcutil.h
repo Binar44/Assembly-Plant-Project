@@ -2,6 +2,7 @@
 #define IPCUTIL_H
 
 #include <sys/types.h>
+#include <sys/sem.h>
 #include "common.h"
 
 //Klucz IPC dla danego identyfikatora
@@ -23,5 +24,32 @@ void pamiec_odlacz(pamiec_wspolna_t *pamiec);
 
 //Oznacza segment do usunięcia który znika, gdy ostatni proces się odłączy
 void pamiec_usun(int shmid);
+
+//----- Semafory -----
+
+//Tworzy zbiór semaforów, zwraca semid
+int sem_utworz(unsigned short wartosci[LICZBA_SEM]);
+
+//Otwiera istniejący zbiór semaforów
+int sem_otworz(void);
+
+//Usuwa zbiór semaforów
+void sem_usun(int semid);
+
+//Zwraca wartość semafora
+int sem_wartosc(int semid, int numer);
+
+//Wykonuje atomowo tablicę operacji, zwraca 0 gdy wykonano wszystkie i -1 gdy przerwano sygnałem
+int sem_operacje(int semid, struct sembuf *operacje, int ile);
+
+//P - opuszczenie semafora
+int sem_p(int semid, int numer, int ile);
+
+//V - podniesienie semafora
+void sem_v(int semid, int numer, int ile);
+
+//Mutex na semaforze - zablokuj/odbloku z SEM_UNDO
+void sem_zablokuj(int semid, int numer);
+void sem_odblokuj(int semid, int numer);
 
 #endif
