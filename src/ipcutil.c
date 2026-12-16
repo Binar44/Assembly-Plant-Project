@@ -5,6 +5,7 @@
 #include <sys/ipc.h>
 #include <sys/shm.h>
 #include <errno.h>
+#include <sys/msg.h>
 
 key_t ipc_klucz(char id){
     key_t klucz = ftok(SCIEZKA_KLUCZA, id);
@@ -142,4 +143,28 @@ void sem_odblokuj(int semid, int numer){
         .sem_flg = SEM_UNDO
     };
     sem_operacje(semid, &op, 1);
+}
+
+// ----- Kolejka komunikatów -----
+
+int kolejka_utworz(void){
+    int msqid = msgget(ipc_klucz(ID_KLUCZA_KOLEJKA), IPC_CREAT | IPC_EXCL | PRAWA_IPC);
+    if(msqid == -1){
+        blad_krytyczny("msgget (utworzenie)");
+    }
+    return msqid;
+}
+
+int kolejka_otworz(void){
+    int msqid = msgget(ipc_klucz(ID_KLUCZA_KOLEJKA), PRAWA_IPC);
+    if(msqid == -1){
+        blad_krytyczny("msgget (otwarcie)");
+    }
+    return msqid;
+}
+
+void kolejka_usun(int msqid){
+    if(msgctl(msqid, IPC_RMID, NULL) == -1){
+        blad_krytyczny("msgctl (IPC_RMID)");
+    }
 }

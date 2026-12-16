@@ -52,4 +52,15 @@ void sem_v(int semid, int numer, int ile);
 void sem_zablokuj(int semid, int numer);
 void sem_odblokuj(int semid, int numer);
 
+//----- Kolejka komunikatów -----
+
+//Tworzy kolejkę komunikatów, zwraca msqid
+int kolejka_utworz(void);
+
+//Otwiera istniejącą kolejkę komunikatów
+int kolejka_otworz(void);
+
+//Usuwa kolejkę komunikatów
+void kolejka_usun(int msqid);
+
 #endif
