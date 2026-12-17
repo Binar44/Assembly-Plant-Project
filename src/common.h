@@ -57,6 +57,15 @@ static const int KOMPLET[LICZBA_STANOWISK][LICZBA_TYPOW] = {
 #define L_DOMYSLNE 6
 #define N_DOMYSLNE 3
 
+//Czasy domyślne
+#define DOSTAWA_MIN_DOMYSLNE 0.2
+#define DOSTAWA_MAX_DOMYSLNE 0.6
+#define MONTAZ_MIN_DOMYSLNE 0.8
+#define MONTAZ_MAX_DOMYSLNE 1.6
+#define REJS_MIN_DOMYSLNE 2.0
+#define REJS_MAX_DOMYSLNE 5.0
+#define MNOZNIK_DOMYSLNY MNOZNIK_SKALA //1.0x
+
 // ----- Konfiguracja (czasy w sekundach, czas bazowy przed skalowaniem) -----
 
 typedef struct {
