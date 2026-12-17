@@ -20,6 +20,8 @@ COMMON_OBJS := $(COMMON_SRCS:%.c=$(OBJ_DIR)/%.o)
 
 all: $(TARGETS)
 
+$(BIN_DIR)/dyrektor: $(OBJ_DIR)/parametry.o
+
 $(TARGETS): $(BIN_DIR)/%: $(OBJ_DIR)/%.o $(COMMON_OBJS) | $(BIN_DIR)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
