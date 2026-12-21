@@ -13,7 +13,7 @@ BIN_DIR := bin
 # Programy uruchamiane przez fork()+exec()
 PROGRAMS := dyrektor
 # Moduly wspolne, linkowane do kazdego programu
-COMMON_SRCS := blad.c ipcutil.c
+COMMON_SRCS := blad.c ipcutil.c czas.c logger.c
 
 TARGETS := $(PROGRAMS:%=$(BIN_DIR)/%)
 COMMON_OBJS := $(COMMON_SRCS:%.c=$(OBJ_DIR)/%.o)

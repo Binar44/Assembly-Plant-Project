@@ -6,11 +6,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-
 #include "blad.h"
 #include "common.h"
 #include "ipcutil.h"
 #include "parametry.h"
+#include "czas.h"
+#include "logger.h"
 
 static int shmid = -1;
 static int semid = -1;
@@ -67,7 +68,6 @@ static void utworz_zasoby(const konfiguracja_t *kfg, int mnoznik_x100){
     if(clock_gettime(CLOCK_MONOTONIC, &pamiec->ref_real) == -1){
         blad_krytyczny("clock_gettime");
     }
-    pamiec->ref_sym = 0.0;
 
     unsigned short wartosci[LICZBA_SEM] = {
         [SEM_MUTEX_STAN] = 1,
@@ -132,7 +132,14 @@ int main(int argc, char *argv[])
     utworz_zasoby(&kfg, mnoznik_x100);
     printf("Zasoby IPC utworzone (pamięć %d, semafory %d, kolejka %d).", shmid, semid, msqid);
 
+    czas_inicjuj(pamiec);
+    logger_ustaw_role("DYREKTOR", KOLOR_DYREKTOR);
+    logger_otworz(semid, 1);
+    loguj("START", "P=%d K=%d M=%d L=%d N=%d mnoznik=%.2f", kfg.P, kfg.K, kfg.M, kfg.L, kfg.N, mnoznik_x100 / (double)MNOZNIK_SKALA);
+
     petla_polecen();
+
+    loguj("KONIEC", "praca zakonczona normalnie");
 
     printf("Kończenie pracy, usuwanie zasobów IPC.\n");
     sprzatanie();
