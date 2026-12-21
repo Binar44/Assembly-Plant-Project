@@ -31,7 +31,7 @@ Dyrektor może wydać następujące polecenia:
 
 Ciężarówki kończą pracę po rozwiezieniu wszystkich wyprodukowanych wyrobów (ostatni kurs może być niepełny).
 
-Dodatkowo, w trakcie działania symulacji można zmieniać **mnożnik czasu**: wszystkie czasy symulacji (odstępy dostaw, czas montażu, czas rejsu ciężarówki) są dzielone przez mnożnik (np. przy mnożniku 10 czas 5 s skraca się do 0,5 s). Zmiana działa od razu, także na procesy, które w tej chwili czekają.
+Dodatkowo, przed rozpoczęciem symulacji można zmienić **mnożnik czasu**: wszystkie czasy symulacji (odstępy dostaw, czas montażu, czas rejsu ciężarówki) są dzielone przez mnożnik (np. przy mnożniku 10 czas 5 s skraca się do 0,5 s).
 
 Parametry P, K, M, L, N i mnożnik czasu podawane są przy uruchomieniu i sprawdzane (m.in. P ≥ 9, K ≥ 2, 8 ≤ M < 8K).
 
