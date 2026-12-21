@@ -127,7 +127,6 @@ typedef struct {
     // --- zegar symulacji ---
     int mnoznik_x100; //mnożnik czasu * MNOZNIK_SKALA
     struct timespec ref_real; //chwila ostatniej zmiany mnożnika
-    double ref_sym; //czas symulacji w tej chwili (w sekundach)
 } pamiec_wspolna_t;
 
 // ----- Taśma - kolejka komunikatów -----
@@ -159,7 +158,6 @@ typedef struct {
 #define SIG_POLECENIE_3 SIGTERM //koniec pracy magazynu i montowni + zapis stanu do pliku binarnego
 #define SIG_POLECENIE_4 SIGRTMIN //natychmiastowy odjazd ciężarówki
 #define SIG_POLECENIE_5 (SIGRTMIN + 1) //koniec pracy wskazanego stanowiska
-#define SIG_MNOZNIK (SIGRTMIN + 2) //zmiana mnożnika czasu
 
 // ----- Pliki -----
 
