@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <limits.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include "blad.h"
 #include "common.h"
 #include "ipcutil.h"
@@ -19,8 +22,84 @@ static int msqid = -1;
 static pamiec_wspolna_t *pamiec = NULL;
 static volatile sig_atomic_t zakonczenie = 0;
 
+#define MAX_POTOMKOW (LICZBA_TYPOW + LICZBA_STANOWISK + N_MAX)
+static pid_t potomkowie[MAX_POTOMKOW];
+static int liczba_potomkow = 0;
+static char katalog_programow[PATH_MAX];
+
+//Wszystkie programy leżą w tym samym katalogu co Dyrektor
+static void ustal_katalog_programow(void){
+    ssize_t dlugosc = readlink("/proc/self/exe", katalog_programow, sizeof katalog_programow - 1);
+    if(dlugosc == -1){
+        blad_krytyczny("readlink (/proc/self/exe)");
+    }
+    katalog_programow[dlugosc] = '\0';
+    char *ukosnik = strrchr(katalog_programow, '/');
+    if(ukosnik != NULL){
+        *ukosnik = '\0';
+    }
+}
+
+//Uruchamia program potomny przez fork() + exec() i zapamiętuje jego PID
+static void uruchom_proces(const char *program, const char *argument){
+    char sciezka[PATH_MAX + 64];
+
+    snprintf(sciezka, sizeof sciezka, "%s/%s", katalog_programow, program);
+    fflush(stdout); //bufor stdio nie może zostać skopiowany do potomka
+    pid_t pid = fork();
+    if(pid == -1){
+        blad_krytyczny("fork");
+    }
+    if(pid == 0){
+        execl(sciezka, program, argument, (char *)NULL);
+        perror("execl"); //tu program dochodzi tylko wtedy, gdy exec się nie uda
+        _exit(EXIT_FAILURE); //_exit - bez opróżniania buforów odziedziczonych po rodzicu
+    }
+    potomkowie[liczba_potomkow++] = pid;
+    loguj("PROCES_URUCHOMIONY", "program=%s arg=%s pid=%d", program, argument, (int)pid);
+}
+
+static void uruchom_dostawcow(void){
+    for(int typ = 1; typ <= LICZBA_TYPOW; typ++){
+        char argument[8];
+        snprintf(argument, sizeof argument, "%d", typ);
+        uruchom_proces("dostawca", argument);
+    }
+}
+
+//Wysyła SIGTERM wszystkim potomkom i czeka, aż każdy się zakończy
+static void zakoncz_potomkow(void){
+    for(int i = 0; i < liczba_potomkow; i++){
+        if(kill(potomkowie[i], SIGTERM) == -1 && errno != ESRCH){
+            blad_krytyczny("kill (SIGTERM)");
+        }
+    }
+    int pozostalo = liczba_potomkow;
+    while(pozostalo > 0){
+        int status;
+        pid_t pid = waitpid(-1, &status, 0);
+        if(pid == -1){
+            if(errno == EINTR){
+                continue;
+            }
+            if(errno == ECHILD){
+                break;
+            }
+            blad_krytyczny("waitpid");
+        }
+        pozostalo--;
+        if(WIFEXITED(status)){
+            loguj("PROCES_ZAKONCZONY", "pid=%d kod=%d", (int)pid, WEXITSTATUS(status));
+        } else if(WIFSIGNALED(status)){
+            loguj("PROCES_ZAKONCZONY", "pid=%d sygnal=%d", (int)pid, WTERMSIG(status));
+        }
+    }
+    liczba_potomkow = 0;
+}
+
 //Usuwa wszystkie zasoby IPC
 static void sprzatanie(void){
+    zakoncz_potomkow(); //Najpierw procesy, potem zasoby
     if (pamiec != NULL) {
         pamiec_odlacz(pamiec);
         pamiec = NULL;
@@ -56,6 +135,15 @@ static void zainstaluj_sygnaly(void){
     }
     if(sigaction(SIGTERM, &sa, NULL) == -1){
         blad_krytyczny("sigaction (SIGTERM)");
+    }
+
+    //Zamknięty potok na wyjściu nie może zabić Dyrektora bez sprzątania, ignorowanie sygnału jest dziedziczone przez exec(), więc dotyczy również potomków
+    struct sigaction ignoruj;
+    memset(&ignoruj, 0, sizeof ignoruj);
+    ignoruj.sa_handler = SIG_IGN;
+    sigemptyset(&ignoruj.sa_mask);
+    if(sigaction(SIGPIPE, &ignoruj, NULL) == -1){
+        blad_krytyczny("sigaction (SIGPIPE)");
     }
 }
 
@@ -130,15 +218,19 @@ int main(int argc, char *argv[])
     blad_ustaw_sprzatanie(sprzatanie);
     zainstaluj_sygnaly();
     utworz_zasoby(&kfg, mnoznik_x100);
-    printf("Zasoby IPC utworzone (pamięć %d, semafory %d, kolejka %d).", shmid, semid, msqid);
+    printf("Zasoby IPC utworzone (pamięć %d, semafory %d, kolejka %d).\n", shmid, semid, msqid);
 
     czas_inicjuj(pamiec);
     logger_ustaw_role("DYREKTOR", KOLOR_DYREKTOR);
     logger_otworz(semid, 1);
     loguj("START", "P=%d K=%d M=%d L=%d N=%d mnoznik=%.2f", kfg.P, kfg.K, kfg.M, kfg.L, kfg.N, mnoznik_x100 / (double)MNOZNIK_SKALA);
 
+    ustal_katalog_programow();
+    uruchom_dostawcow();
+
     petla_polecen();
 
+    zakoncz_potomkow();
     loguj("KONIEC", "praca zakonczona normalnie");
 
     printf("Kończenie pracy, usuwanie zasobów IPC.\n");

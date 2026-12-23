@@ -34,7 +34,7 @@ void logger_otworz(int semid, int obetnij)
     if(mkdir(KATALOG_LOGU, 0755) == -1 && errno != EEXIST){
         blad_krytyczny("mkdir (logs)");
     }
-    int flagi = O_WRONLY | O_CREAT | O_APPEND | (obetnij ? O_TRUNC : 0);
+    int flagi = O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | (obetnij ? O_TRUNC : 0);
     fd_logu = open(SCIEZKA_LOGU, flagi, 0644);
     if(fd_logu == -1){
         blad_krytyczny("open (plik logu)");
