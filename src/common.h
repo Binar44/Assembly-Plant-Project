@@ -73,6 +73,7 @@ typedef struct {
     double dostawa_min[LICZBA_TYPOW], dostawa_max[LICZBA_TYPOW];
     double montaz_min[LICZBA_STANOWISK], montaz_max[LICZBA_STANOWISK];
     double rejs_min, rejs_max;
+    int bez_rezerwy; //Diagnostycznie - wyłącza regułę rezerwy
 } konfiguracja_t;
 
 // ----- Semafory -----
