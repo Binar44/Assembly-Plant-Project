@@ -94,7 +94,7 @@ int parametry_wczytaj(int argc, char *argv[], konfiguracja_t *kfg, int *mnoznik_
     *mnoznik_x100 = MNOZNIK_DOMYSLNY;
 
     int opcja;
-    while((opcja = getopt(argc, argv, "P:K:M:L:N:t:R:h")) != -1){
+    while((opcja = getopt(argc, argv, "P:K:M:L:N:t:Rh")) != -1){
         int blad = 0;
         switch(opcja){
             case 'P': blad = wczytaj_int("-P", optarg, P_MIN, P_MAX, &kfg->P); break;
