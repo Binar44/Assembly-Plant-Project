@@ -10,6 +10,7 @@
 #include "ipcutil.h"
 #include "logger.h"
 #include "proces.h"
+#include "magazyn.h"
 
 int main(int argc, char *argv[])
 {
@@ -30,18 +31,23 @@ int main(int argc, char *argv[])
     snprintf(rola, sizeof rola, "DOSTAWCA P%ld", typ);
     zasoby_t zasoby;
     proces_inicjuj(rola, KOLOR_DOSTAWCA, &zasoby);
+    magazyn_inicjuj(zasoby.pamiec, zasoby.semid);
+    const konfiguracja_t *kfg = &zasoby.pamiec->kfg;
+    int indeks = (int)typ - 1;
+
     loguj("START", "typ=P%ld", typ);
 
-    int numer = 0;
-    while(!proces_stop){
-        if(spij_sym(1.0, &proces_stop) == -1){
+    //int numer = 0;
+    int dostarczono = 0;
+    while (!proces_stop) {
+        if (spij_sym(proces_losuj(kfg->dostawa_min[indeks], kfg->dostawa_max[indeks]), &proces_stop) == -1)
             break;
-        }
-        numer++;
-        loguj("TIK", "typ=P%ld nr=%d", typ, numer);
+        if (magazyn_dostarcz(indeks, &proces_stop) == -1)
+            break;
+        dostarczono++;
     }
 
-    loguj("KONIEC", "typ=P%ld tikow=%d", typ, numer);
+    loguj("KONIEC", "typ=P%ld dostarczono=%d", typ, dostarczono);
     pamiec_odlacz(zasoby.pamiec);
     return EXIT_SUCCESS;
 }

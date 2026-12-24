@@ -11,9 +11,9 @@ OBJ_DIR := build
 BIN_DIR := bin
 
 # Programy uruchamiane przez fork()+exec()
-PROGRAMS := dyrektor dostawca
+PROGRAMS := dyrektor dostawca pracownik
 # Moduly wspolne, linkowane do kazdego programu
-COMMON_SRCS := blad.c ipcutil.c czas.c logger.c
+COMMON_SRCS := blad.c ipcutil.c czas.c logger.c magazyn.c
 
 TARGETS := $(PROGRAMS:%=$(BIN_DIR)/%)
 COMMON_OBJS := $(COMMON_SRCS:%.c=$(OBJ_DIR)/%.o)
@@ -22,6 +22,7 @@ all: $(TARGETS)
 
 $(BIN_DIR)/dyrektor: $(OBJ_DIR)/parametry.o
 $(BIN_DIR)/dostawca: $(OBJ_DIR)/proces.o
+$(BIN_DIR)/pracownik: $(OBJ_DIR)/proces.o
 
 $(TARGETS): $(BIN_DIR)/%: $(OBJ_DIR)/%.o $(COMMON_OBJS) | $(BIN_DIR)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
