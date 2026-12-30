@@ -145,6 +145,19 @@ void sem_odblokuj(int semid, int numer){
     sem_operacje(semid, &op, 1);
 }
 
+int sem_operacje_limit(int semid, struct sembuf *operacje, int ile, double sekundy){
+    struct timespec limit;
+    limit.tv_sec = (time_t)sekundy;
+    limit.tv_nsec = (long)((sekundy - (double)(time_t)sekundy) * 1e9);
+    if(semtimedop(semid, operacje, (size_t)ile, &limit) == -1){
+        if(errno == EINTR || errno == EAGAIN){ //sygnał lub upłynął limit czasu
+            return -1;
+        }
+        blad_krytyczny("semtimedop");
+    }
+    return 0;
+}
+
 // ----- Kolejka komunikatów -----
 
 int kolejka_utworz(void){

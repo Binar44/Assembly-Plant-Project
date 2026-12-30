@@ -52,6 +52,9 @@ void sem_v(int semid, int numer, int ile);
 void sem_zablokuj(int semid, int numer);
 void sem_odblokuj(int semid, int numer);
 
+//Jak sem_operacje, ale czeka najwyżej `sekundy`, zwraca -1 po sygnale albo po upływie limitu czasu
+int sem_operacje_limit(int semid, struct sembuf *operacje, int ile, double sekundy);
+
 //----- Kolejka komunikatów -----
 
 //Tworzy kolejkę komunikatów, zwraca msqid

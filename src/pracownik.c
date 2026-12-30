@@ -10,6 +10,7 @@
 #include "logger.h"
 #include "magazyn.h"
 #include "proces.h"
+#include "tasma.h"
 
 int main(int argc, char *argv[]){
     blad_ustaw_nazwe("pracownik");
@@ -30,19 +31,23 @@ int main(int argc, char *argv[]){
     zasoby_t zasoby;
     proces_inicjuj(rola, KOLOR_PRACOWNIK, &zasoby);
     magazyn_inicjuj(zasoby.pamiec, zasoby.semid);
+    tasma_inicjuj(zasoby.pamiec, zasoby.semid, zasoby.msqid);
     const konfiguracja_t *kfg = &zasoby.pamiec->kfg;
     int stanowisko = (int)numer - 1;
     loguj("START", "stanowisko=S%ld", numer);
 
     int wyroby = 0;
     while(!proces_stop){
-        if (magazyn_pobierz_komplet(stanowisko, &proces_stop) == -1){
+        if(magazyn_pobierz_komplet(stanowisko, &proces_stop) == -1){
             break;
         }
         //Montaż nie jest przerywany, stanowisko zawsze kończy składać swój wyrób
         spij_sym(proces_losuj(kfg->montaz_min[stanowisko], kfg->montaz_max[stanowisko]), NULL);
         wyroby++;
         loguj("WYROB_GOTOWY", "stanowisko=S%ld masa=%d nr=%d", numer, MASA_WYROBU[stanowisko], wyroby);
+        if(tasma_poloz(stanowisko, &proces_stop) == -1){
+            break;
+        }
     }
 
     loguj("KONIEC", "stanowisko=S%ld wyrobow=%d", numer, wyroby);

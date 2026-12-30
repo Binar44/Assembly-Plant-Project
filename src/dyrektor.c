@@ -16,6 +16,7 @@
 #include "czas.h"
 #include "logger.h"
 #include "magazyn.h"
+#include "tasma.h"
 
 static int shmid = -1;
 static int semid = -1;
@@ -76,6 +77,14 @@ static void uruchom_pracownikow(void){
     }
 }
 
+static void uruchom_kierowcow(void){
+    for(int nr = 1; nr <= pamiec->kfg.N; nr++){
+        char argument[16];
+        snprintf(argument, sizeof argument, "%d", nr);
+        uruchom_proces("kierowca", argument);
+    }
+}
+
 //Wysyła SIGTERM wszystkim potomkom i czeka, aż każdy się zakończy
 static void zakoncz_potomkow(void){
     for(int i = 0; i < liczba_potomkow; i++){
@@ -87,6 +96,7 @@ static void zakoncz_potomkow(void){
     //Po sygnale budzi oczekujących w magazynie, żeby zobaczyli flagę zakończenia
     if(liczba_potomkow > 0){
         magazyn_obudz_wszystkich();
+        tasma_wyslij_znacznik(); //budzi kierowców czekających na pustej taśmie
     }
 
     int pozostalo = liczba_potomkow;
@@ -241,9 +251,11 @@ int main(int argc, char *argv[])
     loguj("START", "P=%d K=%d M=%d L=%d N=%d mnoznik=%.2f", kfg.P, kfg.K, kfg.M, kfg.L, kfg.N, mnoznik_x100 / (double)MNOZNIK_SKALA);
 
     magazyn_inicjuj(pamiec, semid);
+    tasma_inicjuj(pamiec, semid, msqid);
     ustal_katalog_programow();
     uruchom_dostawcow();
     uruchom_pracownikow();
+    uruchom_kierowcow();
 
     petla_polecen();
 
