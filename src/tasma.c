@@ -86,3 +86,13 @@ void tasma_wyslij_znacznik(void){
     komunikat_tasmy_t znacznik = { .mtype = MSG_ZNACZNIK_KONCA, .id = 0, .stanowisko = 0, .masa = 0 };
     kolejka_wyslij(msqid, &znacznik);
 }
+
+void tasma_pracownik_konczy(void){
+    sem_zablokuj(semid, SEM_TASMA_MUTEX);
+    int ostatni = (--pamiec->aktywni_pracownicy == 0);
+    if(ostatni){
+        tasma_wyslij_znacznik();
+        loguj("ZNACZNIK_KONCA", "ostatni pracownik skonczyl, taśma zostanie oprozniona");
+    }
+    sem_odblokuj(semid, SEM_TASMA_MUTEX);
+}

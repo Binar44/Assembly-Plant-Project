@@ -20,7 +20,7 @@ COMMON_OBJS := $(COMMON_SRCS:%.c=$(OBJ_DIR)/%.o)
 
 all: $(TARGETS)
 
-$(BIN_DIR)/dyrektor: $(OBJ_DIR)/parametry.o
+$(BIN_DIR)/dyrektor: $(OBJ_DIR)/parametry.o $(OBJ_DIR)/stan.o
 $(BIN_DIR)/dostawca: $(OBJ_DIR)/proces.o
 $(BIN_DIR)/pracownik: $(OBJ_DIR)/proces.o
 $(BIN_DIR)/kierowca: $(OBJ_DIR)/proces.o

@@ -37,8 +37,8 @@ int main(int argc, char *argv[]){
     loguj("START", "stanowisko=S%ld", numer);
 
     int wyroby = 0;
-    while(!proces_stop){
-        if(magazyn_pobierz_komplet(stanowisko, &proces_stop) == -1){
+    while(!proces_koniec_pracy){
+        if(magazyn_pobierz_komplet(stanowisko, &proces_koniec_pracy) == -1){
             break;
         }
         //Montaż nie jest przerywany, stanowisko zawsze kończy składać swój wyrób
@@ -50,7 +50,14 @@ int main(int argc, char *argv[]){
         }
     }
 
-    loguj("KONIEC", "stanowisko=S%ld wyrobow=%d", numer, wyroby);
+    const char *powod = "BRAK_KOMPLETU";
+    if(proces_stop){
+        powod = "SIGTERM";
+    } else if(proces_koniec_pracy){
+        powod = proces_sygnal_konca == SIGUSR2 ? "POLECENIE_2" : "POLECENIE_5";
+    }
+    loguj("KONIEC", "stanowisko=S%ld wyrobow=%d powod=%s", numer, wyroby, powod);
+    tasma_pracownik_konczy();
     pamiec_odlacz(zasoby.pamiec);
     return EXIT_SUCCESS;
 }

@@ -39,15 +39,18 @@ int main(int argc, char *argv[])
 
     //int numer = 0;
     int dostarczono = 0;
-    while (!proces_stop) {
-        if (spij_sym(proces_losuj(kfg->dostawa_min[indeks], kfg->dostawa_max[indeks]), &proces_stop) == -1)
+    while(!proces_koniec_pracy){
+        if(spij_sym(proces_losuj(kfg->dostawa_min[indeks], kfg->dostawa_max[indeks]), &proces_koniec_pracy) == -1){
             break;
-        if (magazyn_dostarcz(indeks, &proces_stop) == -1)
+        }
+        if(magazyn_dostarcz(indeks, &proces_koniec_pracy) == -1){
             break;
+        }
         dostarczono++;
     }
 
-    loguj("KONIEC", "typ=P%ld dostarczono=%d", typ, dostarczono);
+    const char *powod = proces_stop ? "SIGTERM" : proces_koniec_pracy ? "POLECENIE_1" : "MAGAZYN_ZAMKNIETY";
+    loguj("KONIEC", "typ=P%ld dostarczono=%d powod=%s", typ, dostarczono, powod);
     pamiec_odlacz(zasoby.pamiec);
     return EXIT_SUCCESS;
 }

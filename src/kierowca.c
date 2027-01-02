@@ -56,11 +56,12 @@ int main(int argc, char *argv[]){
         if(zajmij_rampe(zasoby.semid) == -1){
             break;
         }
+        proces_odjazd = 0; //polecenie 4 dotyczy tylko ciężarówki stojącej na rampie
         zasoby.pamiec->rampa_pid = getpid();
         loguj("RAMPA_START", "kierowca=%ld", numer);
 
         int ladunek = 0;
-        while(ladunek < kfg->L && !proces_stop){
+        while(ladunek < kfg->L && !proces_stop && !proces_odjazd){
             komunikat_tasmy_t wyrob;
             if(tasma_odbierz(&wyrob) == -1){ //przerwane sygnałem - sprawdza flagi
                 continue;
@@ -81,7 +82,7 @@ int main(int argc, char *argv[]){
         }
 
         kursy++;
-        loguj("ODJAZD", "kierowca=%ld ladunek=%d/%d powod=%s", numer, ladunek, kfg->L, koniec ? "KONIEC" : "PELNA");
+        loguj("ODJAZD", "kierowca=%ld ladunek=%d/%d powod=%s", numer, ladunek, kfg->L, proces_odjazd ? "POLECENIE_4" : koniec ? "KONIEC" : "PELNA");
         if(spij_sym(proces_losuj(kfg->rejs_min, kfg->rejs_max), &proces_stop) == -1){
             break;
         }

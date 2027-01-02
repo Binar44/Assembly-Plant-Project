@@ -74,6 +74,7 @@ typedef struct {
     double montaz_min[LICZBA_STANOWISK], montaz_max[LICZBA_STANOWISK];
     double rejs_min, rejs_max;
     int bez_rezerwy; //Diagnostycznie - wyłącza regułę rezerwy
+    int czysty;
 } konfiguracja_t;
 
 // ----- Semafory -----
@@ -91,7 +92,8 @@ enum {
     SEM_TASMA_MUTEX = 9, //nadawanie numeru wyrobu i msgsnd() w jednej sekcji
     SEM_RAMPA = 10, //wartość początkowa 1: jedna ciężarówka na rampie
     SEM_LOG = 11, //mutex pliku logu i terminala
-    LICZBA_SEM = 12
+    SEM_GOTOWI = 12,
+    LICZBA_SEM = 13
 };
 
 // ----- Pamięć dzielona -----
@@ -156,7 +158,7 @@ typedef struct {
 
 #define SIG_POLECENIE_1 SIGUSR1 //koniec pracy magazynu
 #define SIG_POLECENIE_2 SIGUSR2 //koniec pracy montowni
-#define SIG_POLECENIE_3 SIGTERM //koniec pracy magazynu i montowni + zapis stanu do pliku binarnego
+//SIG_POLECENIE_3 - SIG1 + SIG2
 #define SIG_POLECENIE_4 SIGRTMIN //natychmiastowy odjazd ciężarówki
 #define SIG_POLECENIE_5 (SIGRTMIN + 1) //koniec pracy wskazanego stanowiska
 

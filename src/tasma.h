@@ -16,4 +16,7 @@ int tasma_odbierz(komunikat_tasmy_t *wyrob);
 //Dopisuje na koniec taśmy znacznik końca produkcji
 void tasma_wyslij_znacznik(void);
 
+//Pracownik kończy pracę, ostatni dopisuje na koniec taśmy znacznik końca, przez co ciężarówki będą mogły jechać nie pełne
+void tasma_pracownik_konczy(void);
+
 #endif

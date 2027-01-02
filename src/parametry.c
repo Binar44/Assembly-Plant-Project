@@ -18,6 +18,7 @@ static void pokaz_uzycie(const char *program){
     printf(" -N liczba --- liczba ciężarówek (%d..%d, domyślnie %d)\n", N_MIN, N_MAX, N_DOMYSLNE);
     printf(" -t liczba --- mnożnik czasu (%.1f..%.0f, domyślnie 1.0)\n", MNOZNIK_MIN / (double)MNOZNIK_SKALA, MNOZNIK_MAX / (double)MNOZNIK_SKALA);
     printf(" -R ---------- wyłącza regułę rezerwy magazynu (tylko do testów zakleszczenia)\n");
+    printf(" -C ---------- start bez wczytywania stanu magazynu z pliku (plik jest usuwany)\n");
     printf(" -h ---------- pomoc\n");
 }
 
@@ -79,6 +80,7 @@ int parametry_wczytaj(int argc, char *argv[], konfiguracja_t *kfg, int *mnoznik_
     kfg->L = L_DOMYSLNE;
     kfg->N = N_DOMYSLNE;
     kfg->bez_rezerwy = 0;
+    kfg->czysty = 0;
 
     for(int i = 0; i < LICZBA_TYPOW; i++){
         kfg->dostawa_min[i] = DOSTAWA_MIN_DOMYSLNE;
@@ -94,7 +96,7 @@ int parametry_wczytaj(int argc, char *argv[], konfiguracja_t *kfg, int *mnoznik_
     *mnoznik_x100 = MNOZNIK_DOMYSLNY;
 
     int opcja;
-    while((opcja = getopt(argc, argv, "P:K:M:L:N:t:Rh")) != -1){
+    while((opcja = getopt(argc, argv, "P:K:M:L:N:t:RCh")) != -1){
         int blad = 0;
         switch(opcja){
             case 'P': blad = wczytaj_int("-P", optarg, P_MIN, P_MAX, &kfg->P); break;
@@ -104,6 +106,7 @@ int parametry_wczytaj(int argc, char *argv[], konfiguracja_t *kfg, int *mnoznik_
             case 'N': blad = wczytaj_int("-N", optarg, N_MIN, N_MAX, &kfg->N); break;
             case 't': blad = wczytaj_mnoznik(optarg, mnoznik_x100); break;
             case 'R': kfg->bez_rezerwy = 1; break;
+            case 'C': kfg->czysty = 1; break;
             case 'h': pokaz_uzycie(argv[0]); return 1;
             default: //Bez wyświetlania błędu, bo getopt sam wypisał
                 pokaz_uzycie(argv[0]);
